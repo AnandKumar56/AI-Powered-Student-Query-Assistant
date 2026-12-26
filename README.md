@@ -1,6 +1,12 @@
 # AI-Powered Student Query Assistant
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?logo=vercel)](https://ai-powered-student-query-assistant-zeta.vercel.app/)
+
 A full-stack AI technical tutor for students preparing for software developer placement interviews. The lightweight web frontend collects a student's name and technical question, sends it to a published **n8n** workflow webhook powered by **Groq (`qwen/qwen3.8-27b`)** with an **NVIDIA Nemotron** fallback model, logs every Q&A pair to **Google Sheets**, and returns a structured, beginner-friendly explanation.
+
+**Live App:** [https://ai-powered-student-query-assistant-zeta.vercel.app/](https://ai-powered-student-query-assistant-zeta.vercel.app/)
+
+**Tech Stack:** HTML5 · CSS3 · Vanilla JavaScript · n8n · Groq (`qwen/qwen3.8-27b`) · NVIDIA Nemotron · Google Sheets · Vercel
 
 ---
 
@@ -147,8 +153,11 @@ AI-Powered-Student-Query-Assistant/
 This repository includes `vercel.json`, which runs `node scripts/build-config.mjs` and serves `frontend/` as the output directory.
 
 1. Import **`AnandKumar56/AI-Powered-Student-Query-Assistant`** in [Vercel](https://vercel.com/new).
-2. Under **Environment Variables**, add:
-   - **Name:** `WEBHOOK_URL`
+2. Expand **Environment Variables**, enter:
+   - **Key:** `WEBHOOK_URL`
    - **Value:** `https://your-n8n-domain/webhook/your-webhook-id`
+   - Click **Add** / **Save** so the variable is stored before deploying.
 3. Keep the default Root Directory (`./`) — `vercel.json` handles the build and output path automatically.
 4. Click **Deploy**.
+
+> **Live Deployment:** [https://ai-powered-student-query-assistant-zeta.vercel.app/](https://ai-powered-student-query-assistant-zeta.vercel.app/)
