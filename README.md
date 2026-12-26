@@ -6,7 +6,7 @@ A full-stack AI technical tutor for students preparing for software developer pl
 
 **Live App:** [https://ai-powered-student-query-assistant-zeta.vercel.app/](https://ai-powered-student-query-assistant-zeta.vercel.app/)
 
-**Tech Stack:** HTML5 · CSS3 · Vanilla JavaScript · n8n · Groq (`qwen/qwen3.8-27b`) · NVIDIA Nemotron · Google Sheets · Vercel
+**Tech Stack:** HTML5 · CSS3 · Vanilla JavaScript · `marked` + `DOMPurify` · n8n · Groq (`qwen/qwen3.8-27b`) · NVIDIA Nemotron · Google Sheets · Vercel
 
 ---
 
@@ -25,7 +25,7 @@ flowchart LR
 
 ### How It Works
 
-1. **Frontend (`frontend/`)**: Validates `studentName` and `question`, disables the submit button while processing, and sends a `POST` request with `Content-Type: application/json` to the configured `WEBHOOK_URL`.
+1. **Frontend (`frontend/`)**: Validates `studentName` and `question`, disables the submit button while processing, sends a `POST` request (`Content-Type: application/json`) with a 60s timeout to `WEBHOOK_URL`, and renders the AI response using sanitized Markdown (`marked` + `DOMPurify`, with a plain-text fallback).
 2. **Webhook Trigger (`n8n`)**: Receives `{ studentName, question }` and responds to CORS preflight (`OPTIONS`) and `POST` requests.
 3. **Basic LLM Chain**: Formats the student's question into a 5-part placement-prep tutor prompt:
    1. Concept explanation in simple English
@@ -103,61 +103,39 @@ AI-Powered-Student-Query-Assistant/
 
 ---
 
-## Local Development Setup
+## Deployment
+
+- **Frontend (Vercel):** Auto-deployed from `main` to [ai-powered-student-query-assistant-zeta.vercel.app](https://ai-powered-student-query-assistant-zeta.vercel.app/). During build, `vercel.json` runs `node scripts/build-config.mjs` to inject the `WEBHOOK_URL` environment variable into `frontend/config.js` and serves `frontend/` as static output.
+- **Backend (n8n):** Hosted on a published n8n workflow (`POST` webhook with CORS enabled for browser requests), connected to Groq (`qwen/qwen3.8-27b`), NVIDIA Nemotron fallback, and Google Sheets.
+
+---
+
+## Run Locally / Self-Host
 
 ### Prerequisites
 - **Node.js** `>= 18`
 - **Python 3** (or any static file server)
-- A published **n8n** workflow instance (or import the included workflow JSON)
+- An **n8n** instance (if hosting your own backend copy)
 
-### Steps
+### 1. Local Frontend Setup
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/AnandKumar56/AI-Powered-Student-Query-Assistant.git
-   cd AI-Powered-Student-Query-Assistant
-   ```
+```bash
+git clone https://github.com/AnandKumar56/AI-Powered-Student-Query-Assistant.git
+cd AI-Powered-Student-Query-Assistant
+cp .env.example .env
+# Set WEBHOOK_URL in .env, then build config & serve frontend/:
+npm run dev
+```
 
-2. **Configure environment variables**
-   ```bash
-   cp .env.example .env
-   ```
-   Edit `.env` and set your n8n production webhook URL:
-   ```env
-   WEBHOOK_URL=https://your-n8n-domain/webhook/your-webhook-id
-   ```
+Open [http://localhost:5173/index.html](http://localhost:5173/index.html).
 
-3. **Generate frontend config & start local server**
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:5173/index.html](http://localhost:5173/index.html) in your browser.
+### 2. Self-Host Backend (n8n)
 
----
+1. Import `workflow/ai-powered-student-query-assistant.json` into n8n.
+2. Attach your **Groq**, **NVIDIA Nemotron**, and **Google Sheets** (`Student Name`, `Question`, `AI Response`, `Status` columns) credentials.
+3. Enable CORS (`OPTIONS` + `POST` with `Content-Type`) for your frontend origin, publish the workflow, and use its Production Webhook URL as `WEBHOOK_URL`.
 
-## n8n Backend Setup
+### 3. Deploy Your Own Fork to Vercel
 
-1. Open your n8n workspace and click **Import from File**.
-2. Select `workflow/ai-powered-student-query-assistant.json`.
-3. Configure credentials in n8n for:
-   - **Groq Chat Model** (`groqApi`)
-   - **NVIDIA Nemotron Chat Model** (`nvidiaApi` fallback)
-   - **Google Sheets** (`googleSheetsOAuth2Api`) and select your target spreadsheet (`Student Name`, `Question`, `AI Response`, `Status` columns)
-4. Ensure **CORS** is enabled for your frontend domain (or `*` via reverse proxy / n8n webhook options) supporting `OPTIONS` and `POST` with `Content-Type` header.
-5. **Publish/Activate** the workflow and copy the **Production Webhook URL** into your `.env` / Vercel Environment Variables.
-
----
-
-## Deploying Frontend to Vercel
-
-This repository includes `vercel.json`, which runs `node scripts/build-config.mjs` and serves `frontend/` as the output directory.
-
-1. Import **`AnandKumar56/AI-Powered-Student-Query-Assistant`** in [Vercel](https://vercel.com/new).
-2. Expand **Environment Variables**, enter:
-   - **Key:** `WEBHOOK_URL`
-   - **Value:** `https://your-n8n-domain/webhook/your-webhook-id`
-   - Click **Add** / **Save** so the variable is stored before deploying.
-3. Keep the default Root Directory (`./`) — `vercel.json` handles the build and output path automatically.
-4. Click **Deploy**.
-
-> **Live Deployment:** [https://ai-powered-student-query-assistant-zeta.vercel.app/](https://ai-powered-student-query-assistant-zeta.vercel.app/)
+1. Fork this repository and import your fork in [Vercel](https://vercel.com/new).
+2. Under **Environment Variables**, add `WEBHOOK_URL`, click **Add / Save**, and click **Deploy** (`vercel.json` handles build and output configuration automatically).
