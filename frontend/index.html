@@ -7,6 +7,8 @@
 
     <title>AI Student Assistant</title>
 
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='30' font-weight='bold' fill='white'%3EAI%3C/text%3E%3C/svg%3E">
+
     <!-- Connecting CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
@@ -56,6 +58,9 @@
 
     </div>
 
+    <!-- Markdown parser & HTML sanitizer (graceful fallback to plain text if offline) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
     <!-- Runtime config (generated from .env locally or Vercel Environment Variables) -->
     <script src="config.js"></script>
     <!-- Connecting JavaScript -->

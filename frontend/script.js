@@ -66,6 +66,13 @@ form.addEventListener("submit", async function(event) {
 
     answerElement.textContent = "";
 
+    answerElement.classList.remove("plain-text");
+
+
+    const controller = new AbortController();
+
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
+
 
     try {
 
@@ -85,7 +92,9 @@ form.addEventListener("submit", async function(event) {
 
                 question: question
 
-            })
+            }),
+
+            signal: controller.signal
 
         });
 
@@ -134,9 +143,24 @@ form.addEventListener("submit", async function(event) {
         }
 
 
-        // 10. Display answer on webpage
+        // 10. Display answer on webpage (safe Markdown if loaded, plain-text fallback)
 
-        answerElement.textContent = aiAnswer;
+        if (window.marked && window.DOMPurify) {
+
+            const rawHtml = window.marked.parse(aiAnswer, {
+                breaks: true,
+                gfm: true
+            });
+
+            answerElement.innerHTML = window.DOMPurify.sanitize(rawHtml);
+
+        } else {
+
+            answerElement.classList.add("plain-text");
+
+            answerElement.textContent = aiAnswer;
+
+        }
 
         answerBox.style.display = "block";
 
@@ -149,11 +173,17 @@ form.addEventListener("submit", async function(event) {
 
         console.error("Error:", error);
 
+        const message = error.name === "AbortError"
+            ? "Request timed out. The AI service took too long to respond—please try again."
+            : error.message;
+
         statusBox.textContent =
-            "Something went wrong: " + error.message;
+            "Something went wrong: " + message;
 
 
     } finally {
+
+        clearTimeout(timeoutId);
 
         // 12. Enable button again
 
